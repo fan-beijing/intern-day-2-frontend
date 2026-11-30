@@ -204,6 +204,20 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 
 原理说明与交互图在后端仓库：`docs/day-3-agent-learning.md`、`docs/diagrams/day-3-agent-interaction.png`。
 
+## 第四天：Agent 失败状态与重试
+
+`src/agent/AgentPanel.tsx` 的错误处理做了针对性优化（后端评测与改动全记录见后端仓库
+`docs/day-4-agent-optimization.md`）：
+
+- **两条失败路径分开处理**：登录失效（请求阶段 HTTP 401）与运行期失败
+  （AG-UI `RUN_ERROR` 在 SSE 流内到达，HTTP 仍是 200）走不同文案。
+- **错误分类**：`auth` / `runtime` / `network` / `unknown` 四类，各自给出可操作的下一步。
+- **不泄露敏感信息**：只渲染分类后的固定文案，不把 `error.message`（可能含堆栈或服务端细节）写进 DOM。
+- **重试入口**：非登录类错误提供「重试」按钮，换一个新 `threadId` 重开会话，避免失败运行的残留状态。
+
+验证：`pnpm exec tsc -b` 0 错误、`pnpm run lint` 0 警告。
+说明：当前练习环境未做浏览器端到端错误态截图，需在联调环境补一张（见后端交付说明）。
+
 ## 本地开发（不使用容器）
 
 ```bash
