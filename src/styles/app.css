@@ -642,12 +642,23 @@
 }
 
 .agent-error {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
   margin: 10px 0 0;
   padding: 8px 12px;
   border-radius: var(--radius-sm);
   background: var(--cinnabar-soft);
   color: var(--cinnabar-dark);
   font-size: 13px;
+}
+
+/* 错误提示里的重试按钮：与文案同一行，紧凑排布 */
+.agent-retry {
+  flex: 0 0 auto;
+  padding: 4px 10px;
+  font-size: 12px;
 }
 
 .agent-chat {
