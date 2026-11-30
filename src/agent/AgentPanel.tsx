@@ -14,7 +14,7 @@ const AGENT_ID = 'xuelu-ledger-assistant'
  */
 const RUNTIME_URL = '/api/copilotkit'
 
-type AgentErrorKind = 'auth' | 'runtime' | 'network' | 'unknown'
+type AgentErrorKind = 'auth' | 'runtime' | 'network'
 
 interface AgentErrorState {
   kind: AgentErrorKind
@@ -29,6 +29,7 @@ interface AgentErrorState {
  * 既不说明原因也没有重试入口。这里：
  *   - 只按错误码/关键词分类，绝不把原始 error.message 直接渲染出来
  *     （它可能包含后端堆栈、服务端地址或模型密钥相关片段）；
+ *   - onError 本身只在运行期失败时触发，因此兜底按 runtime 处理，而不是笼统的 unknown；
  *   - 每类错误给出可操作的下一步，并提供重试按钮。
  */
 function classifyError(error: Error | undefined): AgentErrorState {
@@ -55,9 +56,12 @@ function classifyError(error: Error | undefined): AgentErrorState {
       message: '连接中断，请检查网络后重试。',
     }
   }
+  // onError 只在 CopilotKit 捕获到运行期错误时触发（runtime / agent / tool /
+  // AG-UI RUN_ERROR）。这类错误的原始 message 是框架内部文本，不稳定，
+  // 所以兜底按 runtime 归类，给出可操作的重试指引；不再用笼统的 unknown 文案。
   return {
-    kind: 'unknown',
-    message: '助手暂时无法回复。账目数据没有改动，请稍后重试。',
+    kind: 'runtime',
+    message: '助手这轮没能完成回复（模型或服务暂时不可用）。账目数据没有改动，请重试。',
   }
 }
 
