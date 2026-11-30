@@ -204,6 +204,29 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 
 原理说明与交互图在后端仓库：`docs/day-3-agent-learning.md`、`docs/diagrams/day-3-agent-interaction.png`。
 
+## 第四天：Agent 失败状态与重试
+
+`src/agent/AgentPanel.tsx` 的错误处理做了针对性优化（后端评测与改动全记录见后端仓库
+`docs/day-4-agent-optimization.md`）：
+
+- **两条失败路径分开处理**：登录失效（请求阶段 HTTP 401）与运行期失败
+  （AG-UI `RUN_ERROR` 在 SSE 流内到达，HTTP 仍是 200）走不同文案。
+- **错误分类**：`auth` / `runtime` / `network` 三类，各自给出可操作的下一步。
+  `onError` 本身只在运行期失败时触发，所以兜底按 `runtime` 处理，不再用笼统的 `unknown`。
+- **不泄露敏感信息**：只渲染分类后的固定文案，不把 `error.message`（可能含堆栈或服务端细节）写进 DOM。
+- **重试入口**：非登录类错误提供「重试」按钮，换一个新 `threadId` 重开会话，避免失败运行的残留状态。
+
+验证：`pnpm exec tsc -b` 0 错误、`pnpm run lint` 0 警告；并在本地完整链路
+（Mock 模型 + 后端 + Runtime + Vite）做浏览器实测，用 Mock 的受控失败模式触发
+`RUN_ERROR`，页面显示安全文案与「重试」按钮，点击后错误消失、可继续提问，全程无 console error。
+
+| 文件 | 内容 |
+| --- | --- |
+| `08-agent-loading.png` | 提问后等待流式回复的加载态 |
+| `09-agent-normal.png` | 正常回答（Mock 链路可用，作对照） |
+| `10-agent-error-state.png` | `RUN_ERROR` 触发后的错误条与「重试」按钮 |
+| `11-agent-after-retry.png` | 点「重试」后错误消失、可继续输入 |
+
 ## 本地开发（不使用容器）
 
 ```bash
