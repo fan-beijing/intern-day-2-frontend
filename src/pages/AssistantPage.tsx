@@ -11,6 +11,7 @@ import type {
 } from '../api/activity'
 import { ApiError } from '../api/client'
 import AssistantAgent from '../activity/AssistantAgent'
+import DailyReportPanel from '../activity/DailyReportPanel'
 import { timeOf } from '../activity/constants'
 import PlanList from '../activity/PlanList'
 import SettingsPanel from '../activity/SettingsPanel'
@@ -352,6 +353,8 @@ export default function AssistantPage() {
           </div>
 
           <div className="assistant-col assistant-side">
+            <DailyReportPanel onMessage={pushToast} />
+
             <section className="paper-card panel">
               <h2 className="panel-title">本周完成情况</h2>
               <WeekPanel week={week} loading={loading} />

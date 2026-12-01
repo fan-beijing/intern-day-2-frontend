@@ -551,6 +551,113 @@
   white-space: nowrap;
 }
 
+
+/* ---------- 每日总结 ---------- */
+.report-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.report-date {
+  flex: none;
+  width: 148px;
+}
+
+.report-state {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: rgba(120, 110, 90, 0.07);
+  color: var(--ink-soft, #5a5348);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.report-state span {
+  flex: 1 1 180px;
+}
+
+.report-state-failed,
+.report-state-error {
+  background: rgba(170, 70, 60, 0.09);
+  color: #8d3b32;
+}
+
+.report-state button {
+  flex: none;
+}
+
+.report-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.report-stats > div {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 9px 4px;
+  border-radius: 9px;
+  background: rgba(120, 110, 90, 0.07);
+}
+
+.report-stats span {
+  font-size: 12px;
+  color: var(--ink-soft, #6b6355);
+}
+
+.report-stats strong {
+  font-size: 19px;
+  font-weight: 600;
+  color: var(--ink, #2f2a24);
+}
+
+.report-note {
+  margin: 8px 0 0;
+  font-size: 12px;
+  line-height: 1.6;
+  color: var(--ink-soft, #6b6355);
+}
+
+.report-block {
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid rgba(120, 110, 90, 0.16);
+}
+
+.report-block h3 {
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink-soft, #6b6355);
+}
+
+.report-block p {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--ink, #2f2a24);
+  white-space: pre-wrap;
+}
+
+.report-sedentary p {
+  color: var(--ink-soft, #6b6355);
+}
+
+.report-foot {
+  margin: 12px 0 0;
+  font-size: 11px;
+  color: var(--ink-soft, #8a8274);
+}
+
 /* ---------- 窄屏 ---------- */
 @media (max-width: 1040px) {
   .assistant-grid {
