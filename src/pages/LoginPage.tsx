@@ -18,7 +18,7 @@ export default function LoginPage() {
   const [submitting, setSubmitting] = useState(false)
 
   if (status === 'authed') {
-    return <Navigate to="/ledger" replace />
+    return <Navigate to="/assistant" replace />
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -35,7 +35,7 @@ export default function LoginPage() {
     clearNotice()
     try {
       await login(username.trim(), password)
-      navigate('/ledger', { replace: true })
+      navigate('/assistant', { replace: true })
     } catch (err) {
       // 登录成功后本页会因状态变化卸载，只有失败时才需要解锁按钮
       setError(err instanceof ApiError ? err.message : '登录失败，请稍后重试')

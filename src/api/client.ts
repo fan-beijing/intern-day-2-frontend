@@ -54,7 +54,7 @@ interface RequestOptions {
   skipAuthHandler?: boolean
 }
 
-async function request<T>(
+export async function request<T>(
   path: string,
   init: RequestInit = {},
   options: RequestOptions = {},
