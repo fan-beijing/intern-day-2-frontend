@@ -4,6 +4,9 @@ import { defineConfig } from 'vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react()],
+  // 依赖预构建缓存放独立目录：与截图/其他实验用的临时配置互不干扰，
+  // 也避免不同 Vite 配置之间反复清空同一份缓存。
+  cacheDir: 'node_modules/.vite-dev',
   server: {
     // 容器内必须监听 0.0.0.0，宿主机映射端口才能访问
     host: '0.0.0.0',
