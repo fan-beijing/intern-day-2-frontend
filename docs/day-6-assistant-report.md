@@ -17,8 +17,8 @@
 | `loading` | 还没拿到响应 | 读取中提示 |
 | `missing` | `state=missing` | 尚未生成，可刷新或补跑 |
 | `generating` | `status=generating` 或 `state=stale` | 生成中提示，自动轮询 |
-| `failed` | `status=failed` | 失败原因，可补跑 |
-| `ready` | `state=ready` 且有统计 | 完整日报 |
+| `failed` | `status=failed` | 失败提示，下方显示后端返回的简短失败原因，可补跑 |
+| `ready` | `state=ready` 且有统计 | 完整日报；`stats.has_records=false` 时改为显示单独的「当天没有活动记录，数据不足」提示，不展示一排 0 统计 |
 | `error` | 请求失败 | 错误提示，可刷新 |
 
 未生成和生成中时每 4 秒轮询，成功或失败后停止。日期切换会先清空当前数据，避免出现「新日期配旧日报」。
