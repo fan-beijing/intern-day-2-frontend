@@ -19,9 +19,16 @@ import { createCopilotExpressHandler } from '@copilotkit/runtime/v2/express'
 import { HttpAgent } from '@ag-ui/client'
 
 const PORT = Number(process.env.RUNTIME_PORT ?? 4000)
+// 容器内必须绑 0.0.0.0；本机联调可设 RUNTIME_HOST=127.0.0.1
+const HOST = process.env.RUNTIME_HOST ?? '0.0.0.0'
 const BASE_PATH = process.env.RUNTIME_BASE_PATH ?? '/api/copilotkit'
-const AGENT_ID = process.env.AGENT_ID ?? 'xuelu-ledger-assistant'
-const BACKEND_AGENT_URL = process.env.BACKEND_AGENT_URL ?? 'http://localhost:8000/agent'
+// 第五天：同一个 Runtime 暴露两个 Agent，各自指向后端不同的 AG-UI 端点。
+// 前端哪个面板用哪个，由 agentId 决定；两个端点都要求登录，凭证一路透传。
+const LEDGER_AGENT_ID = process.env.AGENT_ID ?? 'xuelu-ledger-assistant'
+const ACTIVITY_AGENT_ID = process.env.ACTIVITY_AGENT_ID ?? 'sedentary-activity-assistant'
+const LEDGER_AGENT_URL = process.env.BACKEND_AGENT_URL ?? 'http://localhost:8000/agent'
+const ACTIVITY_AGENT_URL =
+  process.env.BACKEND_ACTIVITY_AGENT_URL ?? 'http://localhost:8000/agent/activity'
 const ALLOWED_ORIGINS = (process.env.ALLOWED_ORIGINS ?? 'http://localhost:5173')
   .split(',')
   .map((v) => v.trim())
@@ -32,11 +39,10 @@ const runtime = new CopilotRuntime({
   // 不同用户各用各的令牌，不存在「Runtime 拿一个管理员凭证替所有人调用」。
   agents: ({ request }) => {
     const authorization = request.headers.get('authorization') ?? ''
+    const headers = authorization ? { Authorization: authorization } : {}
     return {
-      [AGENT_ID]: new HttpAgent({
-        url: BACKEND_AGENT_URL,
-        headers: authorization ? { Authorization: authorization } : {},
-      }),
+      [LEDGER_AGENT_ID]: new HttpAgent({ url: LEDGER_AGENT_URL, headers }),
+      [ACTIVITY_AGENT_ID]: new HttpAgent({ url: ACTIVITY_AGENT_URL, headers }),
     }
   },
   // Runtime 侧还要区分「谁在列出/清空历史会话」。这里用登录令牌的摘要做身份键：
@@ -55,7 +61,13 @@ const app = express()
 app.disable('x-powered-by')
 
 app.get('/healthz', (_req, res) => {
-  res.json({ status: 'ok', backendAgentUrl: BACKEND_AGENT_URL, agentId: AGENT_ID })
+  res.json({
+    status: 'ok',
+    agents: {
+      [LEDGER_AGENT_ID]: LEDGER_AGENT_URL,
+      [ACTIVITY_AGENT_ID]: ACTIVITY_AGENT_URL,
+    },
+  })
 })
 
 // 没有登录令牌就不放行：这里先挡一次，避免建立无意义的到后端的连接。
@@ -82,7 +94,8 @@ app.use(
   }),
 )
 
-app.listen(PORT, '0.0.0.0', () => {
-  console.log(`[runtime] 监听 0.0.0.0:${PORT}${BASE_PATH} → ${BACKEND_AGENT_URL}`)
-  console.log(`[runtime] Agent id = ${AGENT_ID}`)
+app.listen(PORT, HOST, () => {
+  console.log(`[runtime] 监听 ${HOST}:${PORT}${BASE_PATH}`)
+  console.log(`[runtime] ${LEDGER_AGENT_ID} → ${LEDGER_AGENT_URL}`)
+  console.log(`[runtime] ${ACTIVITY_AGENT_ID} → ${ACTIVITY_AGENT_URL}`)
 })

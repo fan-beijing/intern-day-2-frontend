@@ -44,8 +44,10 @@ services:
     environment:
       RUNTIME_PORT: "4000"
       AGENT_ID: ${AGENT_ID:-xuelu-ledger-assistant}
+      ACTIVITY_AGENT_ID: ${ACTIVITY_AGENT_ID:-sedentary-activity-assistant}
       # 共享网络内按服务名解析后端容器（后端 compose 里给它加了别名 api）
       BACKEND_AGENT_URL: ${BACKEND_AGENT_URL:-http://api:8000/agent}
+      BACKEND_ACTIVITY_AGENT_URL: ${BACKEND_ACTIVITY_AGENT_URL:-http://api:8000/agent/activity}
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:5173}
       COPILOTKIT_TELEMETRY_DISABLED: "true"
     networks:

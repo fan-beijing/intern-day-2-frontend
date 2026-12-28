@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 
 import type { User } from '../api/types'
 
@@ -11,15 +11,32 @@ interface Props {
 export default function TopBar({ user, onLogout, loggingOut = false }: Props) {
   return (
     <header className="topbar">
-      <Link className="brand" to={user ? '/ledger' : '/login'}>
+      <Link className="brand" to={user ? '/assistant' : '/login'}>
         <span className="seal" aria-hidden="true">
-          账
+          憩
         </span>
         <div>
-          <div className="brand-title">雪庐记账</div>
-          <div className="brand-sub">登录鉴权 · 个人账目</div>
+          <div className="brand-title">雪庐日常</div>
+          <div className="brand-sub">工作间隙活动 · 个人账目</div>
         </div>
       </Link>
+
+      {user ? (
+        <nav className="topbar-nav" aria-label="主导航">
+          <NavLink
+            to="/assistant"
+            className={({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link')}
+          >
+            活动助手
+          </NavLink>
+          <NavLink
+            to="/ledger"
+            className={({ isActive }) => (isActive ? 'nav-link is-active' : 'nav-link')}
+          >
+            账本
+          </NavLink>
+        </nav>
+      ) : null}
 
       <div className="topbar-spacer" />
 

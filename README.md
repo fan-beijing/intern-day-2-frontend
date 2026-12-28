@@ -1,6 +1,6 @@
-# 雪庐记账 · 前端（intern-day-2-frontend）
+# 雪庐日常 · 前端（intern-day-2-frontend）
 
-登录鉴权 + 个人记账的 React 前端。登录页调用后端真实接口，登录后进入记账页，可以记录收支、按月份查看明细和汇总、删除记录、退出登录。
+登录鉴权 + 个人记账 + 久坐活动助手的 React 前端。登录后默认进入「工作间隙活动」页，可以设置时间段、生成当天安排、完成/推迟/跳过活动、查看周统计；顶栏可切回记账页。
 
 页面风格为水墨 + 宣纸 + 朱砂，背景的远山、雪坡、茅庐与落雪全部用 SVG 和 CSS 绘制，没有引入 UI 组件库。
 
@@ -17,7 +17,9 @@
 | 看汇总 | 读取 `GET /ledger/summary?month=YYYY-MM`，显示本月收入、支出、结余与笔数 |
 | 删一笔 | 调用 `DELETE /ledger/entries/{id}`，后端只允许删除本人账目 |
 
-**不包含**（按任务说明不做）：注册、找回密码、短信/第三方登录、复杂角色权限。
+**第五天功能**：久坐活动助手（`/assistant`）。设置工作与免打扰时段 → 生成当天安排 → 完成 / 推迟 / 今天不方便 → 查看周统计；页面下方有活动助手对话面板。
+
+**不包含**（按任务说明不做）：注册、找回密码、短信/第三方登录、复杂角色权限；系统通知与推送。
 
 ### 验收条件
 
@@ -46,13 +48,17 @@
 src/
   App.tsx                 路由与全局装配
   api/client.ts           fetch 封装、令牌读写、401 统一处理
-  api/types.ts            接口出入参类型
+  api/types.ts            账目相关类型
+  api/activity.ts         活动助手接口封装与类型
   auth/                   登录态：context、Provider、useAuth
   components/             场景背景、顶栏、汇总卡、记账表单、账目列表、轻提示、页面保护
   pages/LoginPage.tsx     登录页
   pages/LedgerPage.tsx    记账页
+  pages/AssistantPage.tsx 活动助手页（状态容器）
+  activity/               活动列表、设置面板、周统计、建议面板、助手对话
   styles/theme.css        主题变量与背景场景样式
   styles/app.css          组件样式
+  styles/activity.css     活动助手样式
   utils/                  金额与日期格式化、记账分类
 ```
 
@@ -120,6 +126,13 @@ cd intern-day-2-frontend && docker compose up --build -d
 | POST | `/auth/logout` | 退出登录，作废当前令牌 |
 | GET | `/ledger/entries?month=YYYY-MM` | 按月读取本人账目 |
 | POST | `/ledger/entries` | 新增账目 |
+| GET / PUT | `/activity/settings` | 读取、保存活动设置 |
+| GET | `/activity/day?date=YYYY-MM-DD` | 当天安排、统计与提醒 |
+| POST | `/activity/day/generate` | 按设置生成当天安排 |
+| GET | `/activity/suggestion?date=&target=` | 生成建议（不落库） |
+| POST | `/activity/plans` | 保存一批安排 |
+| POST | `/activity/plans/{id}/complete` \| `postpone` \| `skip` | 三个状态操作 |
+| GET | `/activity/week?date=YYYY-MM-DD` | 本周统计 |
 | DELETE | `/ledger/entries/{id}` | 删除本人账目 |
 | GET | `/ledger/summary?month=YYYY-MM` | 月度收入 / 支出 / 结余 |
 
@@ -142,7 +155,7 @@ cd intern-day-2-frontend && docker compose up --build -d
 | 服务 | 位置 | 浏览器访问 | 容器内 | 作用 |
 | --- | --- | --- | --- | --- |
 | web（Vite） | 本仓库 `Dockerfile` | `http://localhost:5173` | `web:5173` | 页面；把 `/api/copilotkit` 代理到 Runtime |
-| runtime（Express） | 本仓库 `server/` | 经 5173 代理；也可直连 `http://localhost:4000` | `runtime:4000` | 把 AG-UI 请求转给 Python `/agent` |
+| runtime（Express） | 本仓库 `server/` | 经 5173 代理；也可直连 `http://localhost:4000` | `runtime:4000` | 把 AG-UI 请求转给 Python（记账 `/agent`、活动 `/agent/activity`） |
 | api（FastAPI） | 另一个仓库 | `http://localhost:8000` | `api:8000` | Agent 与账目接口 |
 
 web 与 runtime 在同一个 Compose 项目里，可以用服务名互访；**api 在另一个 Compose 项目**，
@@ -188,7 +201,10 @@ Vite 本身不是 Runtime：`vite.config.ts` 里只有 `proxy`，把请求转给
 | `RUNTIME_URL` | web | Vite 代理目标 | `http://localhost:4000`（容器内 `http://runtime:4000`） |
 | `BACKEND_AGENT_URL` | runtime | Python AG-UI 地址 | `http://host.docker.internal:8000/agent` |
 | `ALLOWED_ORIGINS` | runtime | CORS 白名单 | `http://localhost:5173` |
-| `AGENT_ID` | runtime | 注册给前端的 Agent 标识，必须与后端一致 | `xuelu-ledger-assistant` |
+| `AGENT_ID` | runtime | 记账助手标识，必须与后端一致 | `xuelu-ledger-assistant` |
+| `ACTIVITY_AGENT_ID` | runtime | 活动助手标识，必须与后端一致 | `sedentary-activity-assistant` |
+| `BACKEND_ACTIVITY_AGENT_URL` | runtime | 活动助手 AG-UI 地址 | `http://host.docker.internal:8000/agent/activity` |
+| `RUNTIME_HOST` | runtime | 监听地址，容器内固定 `0.0.0.0` | `0.0.0.0` |
 
 ### 会话行为
 
@@ -227,6 +243,48 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 | `10-agent-error-state.png` | `RUN_ERROR` 触发后的错误条与「重试」按钮 |
 | `11-agent-after-retry.png` | 点「重试」后错误消失、可继续输入 |
 
+## 第五天：久坐活动助手页面
+
+新增路由 `/assistant`，登录后默认进入。页面结构：
+
+```
+顶栏（活动助手 / 账本）
+页面标题 +「生成今日安排」
+提醒条（有到期未处理的活动时出现，可点「知道了」关闭）
+左栏：今日安排（每条三个操作）+ 安排建议（生成 → 确认保存；手动补一条）
+右栏：本周完成情况 + 时间与提醒设置
+底部：和助手聊聊今天怎么安排
+```
+
+### 几个处理
+
+- **状态只认后端**：页面不缓存安排，任何操作成功后重新拉 `/activity/day` 与 `/activity/week`，刷新后状态与操作前一致。
+- **按钮可用性由后端给**：每条安排的 `can_complete / can_postpone / can_skip` 直接来自接口，前端不重复实现状态机，终态按钮自动置灰。
+- **错误直接显示原因**：后端 409 的 `detail` 原样进提示条，例如「12:30 落在免打扰时段（12:00—13:30）内」，不用笼统的「操作失败」。
+- **加载、空、失败三态**：列表与周统计有骨架行；无安排时给引导文案；请求失败时显示错误条与「重试」。
+- **时间显示**：直接从 ISO 字符串取 `HH:MM`，不经过 `new Date()` 的时区换算，跨时区打开也不会显示成别的时间。
+- **Agent 不写库**：对话面板只调用只读工具；建议要么来自页面的「生成建议」按钮（纯规则计算），要么来自助手回答，都要用户点「采用建议」才保存。
+- **无模型密钥也能演示**：未配置 `MODEL_API_KEY` 时只有对话面板不可用，设置、生成、三个操作、周统计照常工作。
+
+### 截图
+
+| 文件 | 内容 |
+| --- | --- |
+| `12-assistant-initial.png` | 登录后的初始空态 |
+| `13-plans-generated.png` | 生成 3 条安排 |
+| `14-after-complete.png` | 标记完成，统计与进度条同步 |
+| `15-after-postpone.png` | 推迟，14:50 → 15:05 |
+| `16-after-skip.png` | 今天不方便 |
+| `17-after-reload.png` | 刷新后三种状态仍在 |
+| `18-suggestion.png` | 生成建议（未保存） |
+| `19-suggestion-saved.png` | 采用建议后列表增加 |
+| `20-quiet-hours-rejected.png` | 免打扰时段的安排被后端拒绝 |
+| `21-settings-panel.png` | 设置面板 |
+| `22-agent-advice.png` | 助手按「下午比较忙，只安排两次」给建议 |
+| `23-docker-container.png` | 容器环境（web/runtime/api 三个容器）完成操作与对话 |
+
+页面细节与组件职责见 `docs/day-5-assistant-ui.md`。
+
 ## 本地开发（不使用容器）
 
 ```bash
@@ -262,6 +320,13 @@ pnpm build        # tsc -b && vite build（含类型检查）
 | 自选功能 | 记一笔支出、记一笔收入、删除一笔 | 列表与汇总同步刷新，金额与后端返回一致 |
 | 网络异常 | 停掉后端容器后登录 / 刷新 | 提示「网络异常，请确认后端服务已启动」，恢复后可重新操作 |
 | 重启验证 | `docker compose down` 后重新 `up --build -d` | 服务正常启动，账目数据仍在（后端命名卷） |
+| 活动助手空态 | 登录后进入 `/assistant` | 显示「今天还没有安排」与生成引导，无骨架残留 |
+| 生成与操作 | 生成 3 条 → 完成 → 推迟 → 跳过 | 状态为 completed / postponed（14:50→15:05）/ skipped，统计与进度条同步 |
+| 刷新保持 | 操作后刷新页面 | 三种状态与周统计数字不变 |
+| 建议与保存 | 生成 2 条建议 → 采用 | 采用前列表不变，采用后增加 2 条，来源标记为「采纳助手建议」 |
+| 免打扰拒绝 | 手动添加 12:30 | 提示条显示「12:30 落在免打扰时段（12:00—13:30）内」，列表不变 |
+| 助手对话 | 问「下午比较忙，今天只安排两次」 | 助手调用只读工具，给出 16:05 建议并说明只排出 1 条，未自动保存 |
+| 容器内操作 | 三个容器启动后登录并完成一条活动、对话一次 | 全部成功，页面无 JS 错误 |
 
 截图见 [`docs/screenshots/`](docs/screenshots)：
 
@@ -281,3 +346,5 @@ pnpm build        # tsc -b && vite build（含类型检查）
 - 用 Vite 开发服务器运行，未做生产构建与静态托管。
 - 未做国际化、暗色主题、分页与搜索；账目按月加载，单月数据量对练习场景足够。
 - 删除操作使用浏览器原生 `confirm`，没有做自定义确认弹窗。
+- 活动助手页未做移动端适配，只保证常见桌面浏览器。
+- 提醒只存在于页面内，依赖后端返回的 `reminder_due`，不接系统通知。
