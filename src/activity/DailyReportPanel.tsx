@@ -28,7 +28,7 @@ const VIEW_TEXT: Record<View, string> = {
   loading: '正在读取总结…',
   missing: '这一天的总结尚未生成。后台定时任务会在次日 00:05 自动生成，也可以手动补跑。',
   generating: '总结正在生成中，稍后刷新即可看到结果。',
-  failed: '这一天的总结生成失败，原因见下方。修复后可以手动补跑。',
+  failed: '这一天的总结生成失败，修复后可以手动补跑。',
   stale: '总结还在生成或上次未完成，稍后刷新即可。',
   ready: '',
   error: '读取总结失败，请重试。',
@@ -148,16 +148,30 @@ export default function DailyReportPanel({ onMessage }: Props) {
         </div>
       ) : null}
 
+      {view === 'failed' && report?.error_message ? (
+        <p className="report-note report-failure-reason" role="note">
+          失败原因：{report.error_message}
+        </p>
+      ) : null}
+
       {view === 'ready' && stats && report ? (
         <div className="report-body">
-          <div className="report-stats">
-            <div><span>计划</span><strong>{stats.planned}</strong></div>
-            <div><span>完成</span><strong>{stats.completed}</strong></div>
-            <div><span>跳过</span><strong>{stats.skipped}</strong></div>
-            <div><span>未完成</span><strong>{stats.pending}</strong></div>
-            <div><span>推迟操作</span><strong>{stats.postpone_operations}</strong></div>
-          </div>
-          <p className="report-note">推迟是操作次数，可能与完成数重叠，不计入活动总数。</p>
+          {stats.has_records ? (
+            <>
+              <div className="report-stats">
+                <div><span>计划</span><strong>{stats.planned}</strong></div>
+                <div><span>完成</span><strong>{stats.completed}</strong></div>
+                <div><span>跳过</span><strong>{stats.skipped}</strong></div>
+                <div><span>未完成</span><strong>{stats.pending}</strong></div>
+                <div><span>推迟操作</span><strong>{stats.postpone_operations}</strong></div>
+              </div>
+              <p className="report-note">推迟是操作次数，可能与完成数重叠，不计入活动总数。</p>
+            </>
+          ) : (
+            <div className="report-state report-state-empty" role="status">
+              <span>当天没有活动记录，数据不足。下面的说明不把「没有记录」当成「没有活动」或「久坐 0 分钟」。</span>
+            </div>
+          )}
 
           <div className="report-block">
             <h3>回顾</h3>

@@ -588,6 +588,16 @@
   color: #8d3b32;
 }
 
+.report-state-empty {
+  margin-top: 14px;
+  background: rgba(90, 110, 120, 0.08);
+}
+
+.report-failure-reason {
+  color: #8d3b32;
+  word-break: break-word;
+}
+
 .report-state button {
   flex: none;
 }
