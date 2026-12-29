@@ -1,6 +1,7 @@
 import type { Entry, EntryInput, EntryList, LoginResult, Summary, User } from './types'
 
-const BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+export const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/$/, '')
+const BASE_URL = API_BASE_URL
 const TOKEN_KEY = 'xuelu.token'
 
 export class ApiError extends Error {

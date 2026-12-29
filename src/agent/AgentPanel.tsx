@@ -4,15 +4,16 @@ import { CopilotChat, CopilotKitProvider } from '@copilotkit/react-core/v2'
 import '@copilotkit/react-ui/v2/styles.css'
 
 import { getToken } from '../api/client'
+import { RUNTIME_URL, hasConfiguredRuntime, isNativeApp } from '../api/runtime'
 
 /** 必须与 Runtime 里注册的 agent 键一致（server/runtime.mjs 的 AGENT_ID）。 */
 const AGENT_ID = 'xuelu-ledger-assistant'
 
 /**
- * Runtime 与本页面同源：生产/容器里由 Vite 代理到 runtime 服务，
- * 浏览器不需要知道 Runtime 的真实端口，也就不用处理跨域与预检。
+ * 网页端 Runtime 与页面同源（Vite 代理）；Android App 没有代理，
+ * 需要在构建时通过 VITE_RUNTIME_URL 指向开发机的 Runtime，否则给出明确说明。
  */
-const RUNTIME_URL = '/api/copilotkit'
+const runtimeUnavailable = isNativeApp && !hasConfiguredRuntime
 
 type AgentErrorKind = 'auth' | 'runtime' | 'network'
 
@@ -95,13 +96,15 @@ export default function AgentPanel() {
             只会查询你本人的月度汇总，不会改动账目；回答由后端 Agent 流式返回。
           </p>
         </div>
-        <button
-          type="button"
-          className="btn-ghost"
-          onClick={resetChat}
-        >
-          新建对话
-        </button>
+        {runtimeUnavailable ? null : (
+          <button
+            type="button"
+            className="btn-ghost"
+            onClick={resetChat}
+          >
+            新建对话
+          </button>
+        )}
       </div>
 
       {agentError ? (
@@ -115,23 +118,29 @@ export default function AgentPanel() {
         </div>
       ) : null}
 
-      <div className="agent-chat">
-        <CopilotKitProvider
-          runtimeUrl={RUNTIME_URL}
-          headers={headers}
-          onError={handleError}
-          useSingleEndpoint
-          enableInspector={false}
-        >
-          <CopilotChat
-            agentId={AGENT_ID}
-            threadId={threadId}
-            labels={{
-              chatInputPlaceholder: '问我这个月的收支，例如「11 月花了多少」',
-            }}
-          />
-        </CopilotKitProvider>
-      </div>
+      {runtimeUnavailable ? (
+        <div className="agent-offline-note" role="note">
+          Android 安装包不内置对话所需的 Runtime 服务，请在网页端使用记账助手；账目查看不受影响。
+        </div>
+      ) : (
+        <div className="agent-chat">
+          <CopilotKitProvider
+            runtimeUrl={RUNTIME_URL}
+            headers={headers}
+            onError={handleError}
+            useSingleEndpoint
+            enableInspector={false}
+          >
+            <CopilotChat
+              agentId={AGENT_ID}
+              threadId={threadId}
+              labels={{
+                chatInputPlaceholder: '问我这个月的收支，例如「11 月花了多少」',
+              }}
+            />
+          </CopilotKitProvider>
+        </div>
+      )}
     </section>
   )
 }

@@ -73,6 +73,12 @@ app.get('/healthz', (_req, res) => {
 // 没有登录令牌就不放行：这里先挡一次，避免建立无意义的到后端的连接。
 // 真正的鉴权仍在 Python 后端（401），Runtime 不是信任边界。
 app.use(BASE_PATH, (req, res, next) => {
+  // 跨域预检（Android App 访问开发机 Runtime）不携带 Authorization，
+  // 放行给后面的 cors 中间件应答，真正的请求仍要求 Bearer 令牌。
+  if (req.method === 'OPTIONS') {
+    next()
+    return
+  }
   const authorization = req.headers.authorization ?? ''
   if (!authorization.startsWith('Bearer ')) {
     res.status(401).json({ error: '缺少登录凭证，请重新登录' })

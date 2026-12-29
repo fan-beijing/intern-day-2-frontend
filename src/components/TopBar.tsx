@@ -42,8 +42,9 @@ export default function TopBar({ user, onLogout, loggingOut = false }: Props) {
 
       {user ? (
         <div className="user-chip">
-          <span>
-            当前用户 <strong>{user.username}</strong>
+          <span className="user-chip-name">
+            <span className="user-chip-label">当前用户 </span>
+            <strong>{user.username}</strong>
           </span>
           <button type="button" className="btn btn-ghost" onClick={onLogout} disabled={loggingOut}>
             {loggingOut ? '退出中…' : '退出登录'}

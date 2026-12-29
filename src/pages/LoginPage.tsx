@@ -1,12 +1,10 @@
 import { useState } from 'react'
-import type { FormEvent } from 'react'
+import type { FocusEvent, FormEvent } from 'react'
 import { Navigate, useNavigate } from 'react-router-dom'
 
-import { ApiError } from '../api/client'
+import { API_BASE_URL, ApiError } from '../api/client'
 import { useAuth } from '../auth/useAuth'
 import TopBar from '../components/TopBar'
-
-const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? 'http://localhost:8000').replace(/\/$/, '')
 
 export default function LoginPage() {
   const { status, notice, login, clearNotice } = useAuth()
@@ -19,6 +17,16 @@ export default function LoginPage() {
 
   if (status === 'authed') {
     return <Navigate to="/assistant" replace />
+  }
+
+  /** 软键盘弹出后把当前输入框滚到可见区域，避免提交按钮或错误提示被键盘盖住 */
+  function keepInView(event: FocusEvent<HTMLInputElement>) {
+    const field = event.currentTarget
+    window.setTimeout(() => {
+      if (typeof field.scrollIntoView === 'function') {
+        field.scrollIntoView({ block: 'center', behavior: 'smooth' })
+      }
+    }, 260)
   }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
@@ -65,10 +73,14 @@ export default function LoginPage() {
                 className="input"
                 name="username"
                 value={username}
-                onChange={(event) => setUsername(event.target.value)}
+                onChange={(event) => {
+                  setUsername(event.target.value)
+                  if (error) setError('')
+                }}
                 autoComplete="username"
                 placeholder="演示账号，例如 demo"
                 autoFocus
+                onFocus={keepInView}
               />
             </label>
 
@@ -79,9 +91,13 @@ export default function LoginPage() {
                 name="password"
                 type="password"
                 value={password}
-                onChange={(event) => setPassword(event.target.value)}
+                onChange={(event) => {
+                  setPassword(event.target.value)
+                  if (error) setError('')
+                }}
                 autoComplete="current-password"
                 placeholder="后端 .env 中设置的练习密码"
+                onFocus={keepInView}
               />
             </label>
 
@@ -100,8 +116,8 @@ export default function LoginPage() {
             账号由后端启动时按 <code>SEED_USERNAME</code> / <code>SEED_PASSWORD</code> 创建，没有内置默认密码。
             <br />
             接口文档：
-            <a href={`${API_BASE}/docs`} target="_blank" rel="noreferrer">
-              {API_BASE}/docs
+            <a href={`${API_BASE_URL}/docs`} target="_blank" rel="noreferrer">
+              {API_BASE_URL}/docs
             </a>
           </p>
         </section>

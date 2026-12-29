@@ -4,12 +4,13 @@ import { CopilotChat, CopilotKitProvider } from '@copilotkit/react-core/v2'
 import '@copilotkit/react-ui/v2/styles.css'
 
 import { getToken } from '../api/client'
+import { RUNTIME_URL, hasConfiguredRuntime, isNativeApp } from '../api/runtime'
 
 /** 必须与 Runtime 注册的键一致（server/runtime.mjs 的 ACTIVITY_AGENT_ID）。 */
 const AGENT_ID = 'sedentary-activity-assistant'
 
-/** 与账房助手同源：页面 → Vite 代理 → Runtime → 后端 /agent/activity。 */
-const RUNTIME_URL = '/api/copilotkit'
+/** 网页端同源代理到 Runtime；Android App 需通过 VITE_RUNTIME_URL 配置开发机地址。 */
+const runtimeUnavailable = isNativeApp && !hasConfiguredRuntime
 
 type AgentErrorKind = 'auth' | 'runtime' | 'network'
 
@@ -67,9 +68,11 @@ export default function AssistantAgent() {
             助手只读取你的设置和当天安排，给出建议；保存需要你在上面点按钮确认。
           </p>
         </div>
-        <button type="button" className="btn-ghost" onClick={resetChat}>
-          新建对话
-        </button>
+        {runtimeUnavailable ? null : (
+          <button type="button" className="btn-ghost" onClick={resetChat}>
+            新建对话
+          </button>
+        )}
       </div>
 
       {agentError ? (
@@ -83,23 +86,29 @@ export default function AssistantAgent() {
         </div>
       ) : null}
 
-      <div className="agent-chat">
-        <CopilotKitProvider
-          runtimeUrl={RUNTIME_URL}
-          headers={headers}
-          onError={handleError}
-          useSingleEndpoint
-          enableInspector={false}
-        >
-          <CopilotChat
-            agentId={AGENT_ID}
-            threadId={threadId}
-            labels={{
-              chatInputPlaceholder: '例如「下午比较忙，今天只安排两次」',
-            }}
-          />
-        </CopilotKitProvider>
-      </div>
+      {runtimeUnavailable ? (
+        <div className="agent-offline-note" role="note">
+          Android 安装包不内置对话所需的 Runtime 服务，请在网页端使用对话助手；活动安排、日报和设置不受影响。
+        </div>
+      ) : (
+        <div className="agent-chat">
+          <CopilotKitProvider
+            runtimeUrl={RUNTIME_URL}
+            headers={headers}
+            onError={handleError}
+            useSingleEndpoint
+            enableInspector={false}
+          >
+            <CopilotChat
+              agentId={AGENT_ID}
+              threadId={threadId}
+              labels={{
+                chatInputPlaceholder: '例如「下午比较忙，今天只安排两次」',
+              }}
+            />
+          </CopilotKitProvider>
+        </div>
+      )}
     </section>
   )
 }

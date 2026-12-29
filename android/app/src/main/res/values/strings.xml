@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">雪庐日常</string>
+    <string name="title_activity_main">雪庐日常</string>
+    <string name="package_name">com.xuelu.daily</string>
+    <string name="custom_url_scheme">com.xuelu.daily</string>
+</resources>

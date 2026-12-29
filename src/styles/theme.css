@@ -28,6 +28,13 @@
     0 1px 0 rgba(255, 255, 255, 0.75) inset;
   --shadow-float: 0 12px 26px -18px rgba(38, 30, 20, 0.5);
 
+  /* 安全区：Capacitor 8 在较新 WebView 中把系统栏内边距交给 CSS，
+     旧版 WebView 由原生侧留白，这里的值会是 0，不会重复叠加。 */
+  --safe-top: max(env(safe-area-inset-top, 0px), var(--safe-area-inset-top, 0px));
+  --safe-right: max(env(safe-area-inset-right, 0px), var(--safe-area-inset-right, 0px));
+  --safe-bottom: max(env(safe-area-inset-bottom, 0px), var(--safe-area-inset-bottom, 0px));
+  --safe-left: max(env(safe-area-inset-left, 0px), var(--safe-area-inset-left, 0px));
+
   --font-serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", SimSun,
     "PingFang SC", serif;
   --font-sans: "PingFang SC", "Microsoft YaHei", "Hiragino Sans GB", system-ui, sans-serif;
