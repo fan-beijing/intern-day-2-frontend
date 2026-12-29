@@ -4,6 +4,7 @@ import { CopilotChat, CopilotKitProvider } from '@copilotkit/react-core/v2'
 import '@copilotkit/react-ui/v2/styles.css'
 
 import { getToken } from '../api/client'
+import { newUuid } from '../utils/id'
 import { RUNTIME_URL, hasConfiguredRuntime, isNativeApp } from '../api/runtime'
 
 /** 必须与 Runtime 注册的键一致（server/runtime.mjs 的 ACTIVITY_AGENT_ID）。 */
@@ -41,7 +42,7 @@ function classifyError(error: Error | undefined): AgentErrorState {
 }
 
 export default function AssistantAgent() {
-  const [threadId, setThreadId] = useState(() => crypto.randomUUID())
+  const [threadId, setThreadId] = useState(() => newUuid())
   const [agentError, setAgentError] = useState<AgentErrorState | null>(null)
 
   // 每次请求现取令牌，退出登录后这里拿不到值，请求会被后端拒绝
@@ -56,7 +57,7 @@ export default function AssistantAgent() {
 
   const resetChat = useCallback(() => {
     setAgentError(null)
-    setThreadId(crypto.randomUUID())
+    setThreadId(newUuid())
   }, [])
 
   return (
