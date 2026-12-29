@@ -12,7 +12,8 @@
   display: flex;
   align-items: center;
   gap: 14px;
-  padding: 20px clamp(18px, 5vw, 56px);
+  padding: calc(20px + var(--safe-top)) calc(clamp(18px, 5vw, 56px) + var(--safe-right)) 20px
+    calc(clamp(18px, 5vw, 56px) + var(--safe-left));
 }
 
 .brand {
@@ -179,13 +180,21 @@
 /* ---------- 登录页 ---------- */
 .login-stage {
   flex: 1;
-  display: grid;
-  place-items: center;
-  padding: clamp(24px, 7vh, 72px) 20px 56px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  /* 键盘弹出后视口变矮时允许整页滚动，登录按钮不会被键盘挡住 */
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  padding: clamp(24px, 7vh, 72px) calc(20px + var(--safe-right)) calc(56px + var(--safe-bottom))
+    calc(20px + var(--safe-left));
 }
 
 .login-card {
   width: min(430px, 100%);
+  flex: none;
+  /* 空间足够时垂直居中，空间不足时从顶部开始滚动 */
+  margin: auto 0;
   padding: 38px clamp(24px, 4vw, 40px) 32px;
 }
 
@@ -254,7 +263,8 @@
   flex: 1;
   width: min(1040px, 100%);
   margin: 0 auto;
-  padding: 8px clamp(18px, 5vw, 32px) 64px;
+  padding: 8px calc(clamp(18px, 5vw, 32px) + var(--safe-right)) calc(64px + var(--safe-bottom))
+    calc(clamp(18px, 5vw, 32px) + var(--safe-left));
   display: flex;
   flex-direction: column;
   gap: 22px;
@@ -289,6 +299,16 @@
 
 .month-picker .input {
   width: 172px;
+}
+
+.month-picker .field-label {
+  flex: none;
+  white-space: nowrap;
+}
+
+.month-picker .field-label {
+  flex: none;
+  white-space: nowrap;
 }
 
 /* 汇总卡 */
@@ -566,7 +586,7 @@
 .toast {
   position: fixed;
   left: 50%;
-  bottom: 32px;
+  bottom: calc(32px + var(--safe-bottom));
   transform: translateX(-50%);
   z-index: 20;
   padding: 11px 20px;
@@ -641,6 +661,18 @@
   gap: 16px;
 }
 
+/* 窄屏下「新建对话」不能挤成两行 */
+.agent-panel-head .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
+/* 窄屏下「新建对话」不能挤成两行 */
+.agent-panel-head .btn {
+  flex: none;
+  white-space: nowrap;
+}
+
 .agent-error {
   display: flex;
   align-items: center;
@@ -671,4 +703,182 @@
 
 .agent-chat > * {
   height: 100%;
+}
+
+/* Android 安装包未配置 Runtime 时的说明（不展示不可用的聊天框） */
+.agent-offline-note {
+  margin-top: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px dashed rgba(120, 104, 80, 0.35);
+  background: rgba(120, 104, 80, 0.06);
+  font-size: 13px;
+  line-height: 1.8;
+  color: var(--ink-400);
+}
+
+/* ---------- 手机窄屏适配 ---------- */
+@media (max-width: 640px) {
+  .topbar {
+    flex-wrap: wrap;
+    gap: 10px 12px;
+    padding: calc(12px + var(--safe-top)) calc(16px + var(--safe-right)) 12px
+      calc(16px + var(--safe-left));
+  }
+
+  .brand {
+    gap: 10px;
+    min-width: 0;
+  }
+
+  .brand .seal {
+    width: 34px;
+    height: 34px;
+    font-size: 19px;
+    border-radius: 8px;
+  }
+
+  .brand-title {
+    font-size: 16px;
+    letter-spacing: 0.2em;
+    white-space: nowrap;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+
+  /* 导航单独占第二行，避免和品牌、用户信息挤成竖排 */
+  .topbar-nav {
+    order: 3;
+    width: 100%;
+    margin-left: 0;
+    gap: 8px;
+  }
+
+  .nav-link {
+    flex: 1;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 42px;
+    padding: 8px 12px;
+    white-space: nowrap;
+  }
+
+  .user-chip {
+    gap: 8px;
+    font-size: 12px;
+    white-space: nowrap;
+  }
+
+  .user-chip-label {
+    display: none;
+  }
+
+  .user-chip .btn {
+    min-height: 40px;
+    padding: 8px 12px;
+  }
+
+  .btn {
+    min-height: 44px;
+  }
+
+  .agent-retry {
+    min-height: 32px;
+  }
+
+  .panel {
+    padding: 18px 16px;
+  }
+
+  .page {
+    gap: 16px;
+    padding-top: 4px;
+    padding-bottom: calc(40px + var(--safe-bottom));
+  }
+
+  .page-title {
+    font-size: 22px;
+    letter-spacing: 0.2em;
+  }
+
+  .login-stage {
+    padding: calc(16px + var(--safe-top)) calc(16px + var(--safe-right))
+      calc(32px + var(--safe-bottom)) calc(16px + var(--safe-left));
+  }
+
+  .login-card {
+    padding: 28px 20px 24px;
+  }
+
+  .agent-chat {
+    height: 60vh;
+    min-height: 380px;
+  }
+}
+
+/* 软键盘弹出后视口高度变矮：收紧登录页装饰，让输入框、登录按钮和错误提示同时可见 */
+@media (max-height: 560px) {
+  .login-stage {
+    padding-top: calc(10px + var(--safe-top));
+    padding-bottom: calc(20px + var(--safe-bottom));
+  }
+
+  .login-card {
+    padding: 18px 20px 16px;
+  }
+
+  .login-head {
+    margin-bottom: 12px;
+  }
+
+  .login-head .seal {
+    display: none;
+  }
+
+  .login-title {
+    font-size: 22px;
+  }
+
+  .login-sub {
+    margin-top: 4px;
+    font-size: 12px;
+  }
+
+  .login-form {
+    gap: 10px;
+  }
+
+  .login-form .btn {
+    margin-top: 2px;
+    padding: 10px;
+  }
+
+  .login-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    font-size: 11px;
+    line-height: 1.6;
+  }
+
+  .login-foot code {
+    word-break: break-all;
+  }
+
+  .topbar {
+    padding-top: calc(8px + var(--safe-top));
+    padding-bottom: 8px;
+  }
+
+  .brand-sub {
+    display: none;
+  }
+}
+
+/* 启动校验时后端不可达：保留登录态，给出重试入口 */
+.boot-error {
+  padding: 24px;
+  text-align: center;
 }

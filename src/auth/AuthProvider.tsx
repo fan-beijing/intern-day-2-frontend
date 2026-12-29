@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import type { ReactNode } from 'react'
 
-import { api, clearToken, getToken, setToken, setUnauthorizedHandler } from '../api/client'
+import { ApiError, api, clearToken, getToken, setToken, setUnauthorizedHandler } from '../api/client'
 import type { User } from '../api/types'
 import { AuthContext } from './authContext'
 import type { AuthState, AuthStatus } from './authContext'
@@ -11,6 +11,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<AuthStatus>(() => (getToken() ? 'booting' : 'guest'))
   const [user, setUser] = useState<User | null>(null)
   const [notice, setNotice] = useState('')
+  const [bootError, setBootError] = useState('')
 
   const resetToGuest = useCallback((message = '') => {
     clearToken()
@@ -26,28 +27,34 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [resetToGuest])
 
   // 刷新页面不凭本地令牌直接认定已登录，而是用 /auth/me 向后端重新校验
-  useEffect(() => {
+  const verify = useCallback(async () => {
     if (!getToken()) return
-
-    let cancelled = false
-
-    api
-      .me()
-      .then((current) => {
-        if (cancelled) return
-        setUser(current)
-        setStatus('authed')
-      })
-      .catch(() => {
-        if (cancelled) return
-        // 本地有令牌但后端不认（过期、已退出或伪造），回登录页并说明原因
-        resetToGuest('登录状态已失效，请重新登录')
-      })
-
-    return () => {
-      cancelled = true
+    setStatus('booting')
+    setBootError('')
+    try {
+      const current = await api.me()
+      setUser(current)
+      setStatus('authed')
+    } catch (err) {
+      if (err instanceof ApiError && err.status === 0) {
+        // 网络不可达：不能当成凭证失效清掉令牌，保留登录态并给出重试入口
+        setBootError(err.message)
+        setStatus('offline')
+        return
+      }
+      // 本地有令牌但后端不认（过期、已退出或伪造），回登录页并说明原因
+      resetToGuest('登录状态已失效，请重新登录')
     }
   }, [resetToGuest])
+
+  useEffect(() => {
+    // eslint-disable-next-line react/set-state-in-effect
+    void verify()
+  }, [verify])
+
+  const retryBoot = useCallback(() => {
+    void verify()
+  }, [verify])
 
   const login = useCallback(async (username: string, password: string) => {
     const result = await api.login(username, password)
@@ -69,8 +76,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const clearNotice = useCallback(() => setNotice(''), [])
 
   const value = useMemo<AuthState>(
-    () => ({ status, user, notice, login, logout, clearNotice }),
-    [status, user, notice, login, logout, clearNotice],
+    () => ({ status, user, notice, bootError, retryBoot, login, logout, clearNotice }),
+    [status, user, notice, bootError, retryBoot, login, logout, clearNotice],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
