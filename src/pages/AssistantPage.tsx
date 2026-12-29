@@ -15,6 +15,7 @@ import DailyReportPanel from '../activity/DailyReportPanel'
 import { timeOf } from '../activity/constants'
 import PlanList from '../activity/PlanList'
 import SettingsPanel from '../activity/SettingsPanel'
+import TemplatePanel from '../activity/TemplatePanel'
 import SuggestionPanel from '../activity/SuggestionPanel'
 import WeekPanel from '../activity/WeekPanel'
 import { useAuth } from '../auth/useAuth'
@@ -349,6 +350,10 @@ export default function AssistantPage() {
                 onConfirm={() => void handleConfirmSuggestion()}
                 onManual={(input) => void handleManual(input)}
               />
+            </section>
+
+            <section className="paper-card panel">
+              <TemplatePanel date={today} onAdded={load} onMessage={pushToast} />
             </section>
           </div>
 

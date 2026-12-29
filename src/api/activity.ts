@@ -10,7 +10,7 @@ import { request } from './client'
 
 export type ActivityType = 'walk' | 'water' | 'stretch' | 'stand'
 export type ActivityStatus = 'planned' | 'completed' | 'postponed' | 'skipped'
-export type PlanSource = 'rule' | 'agent' | 'manual'
+export type PlanSource = 'rule' | 'agent' | 'manual' | 'template'
 export type PostponePolicy = 'next_slot' | 'next_day'
 
 export interface WindowInfo {
@@ -120,6 +120,24 @@ export interface ManualPlanInput {
   scheduled_at: string
 }
 
+export interface ActivityTemplate {
+  id: number
+  activity_type: ActivityType
+  title: string
+  description: string
+  duration_minutes: number | null
+  archived_at: string | null
+  created_at: string | null
+  updated_at: string | null
+}
+
+export interface TemplateInput {
+  activity_type: ActivityType
+  title: string
+  description: string
+  duration_minutes: number | null
+}
+
 const json = (body: unknown): RequestInit => ({
   method: 'POST',
   body: JSON.stringify(body),
@@ -164,5 +182,26 @@ export const activityApi = {
   },
   getWeek(date: string): Promise<WeekData> {
     return request<WeekData>(`/activity/week?date=${encodeURIComponent(date)}`)
+  },
+  listTemplates(): Promise<ActivityTemplate[]> {
+    return request<ActivityTemplate[]>('/activity/templates')
+  },
+  createTemplate(input: TemplateInput): Promise<ActivityTemplate> {
+    return request<ActivityTemplate>('/activity/templates', json(input))
+  },
+  updateTemplate(id: number, input: TemplateInput): Promise<ActivityTemplate> {
+    return request<ActivityTemplate>(`/activity/templates/${id}`, {
+      method: 'PUT',
+      body: JSON.stringify(input),
+    })
+  },
+  archiveTemplate(id: number): Promise<ActivityTemplate> {
+    return request<ActivityTemplate>(`/activity/templates/${id}/archive`, { method: 'POST' })
+  },
+  createFromTemplate(templateId: number, scheduledAt: string): Promise<ActivityPlan> {
+    return request<ActivityPlan>(
+      '/activity/plans/from-template',
+      json({ template_id: templateId, scheduled_at: scheduledAt }),
+    )
   },
 }
