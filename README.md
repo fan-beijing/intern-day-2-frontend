@@ -298,6 +298,18 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 
 截图：`docs/screenshots/24-daily-report-ready.png`、`25-assistant-with-report.png`、`26-daily-report-missing.png`。页面状态与组件职责见 `docs/day-6-assistant-report.md`。
 
+## 第二周第二天：Capacitor 8 Android App
+
+前端已接入 Capacitor 8（`@capacitor/core` / `@capacitor/android` / `@capacitor/cli` 8.7.2，`@capacitor/app` 8.1.3），应用 ID `com.xuelu.daily`，应用名「雪庐日常」，`webDir` 指向 `dist`，Android 工程位于 `android/`。
+
+- **构建**：复制 `.env.android.example` 为 `.env.android`（模拟器后端 `http://10.0.2.2:8000`），执行 `pnpm run build:android`，再用 `CAPACITOR_ALLOW_CLEARTEXT=1 pnpm exec cap sync android`，最后在 `android/` 目录用 **JDK 21** 执行 `gradlew assembleDebug`（Windows 为 `gradlew.bat`）。
+- **后端**：`CORS_ORIGINS` 需允许 App 页面来源 `https://localhost`。App 内对话还需在 `.env.android` 设置 `VITE_RUNTIME_URL=http://10.0.2.2:4000/api/copilotkit`，并让 Runtime 的 `ALLOWED_ORIGINS` 允许 `https://localhost`；未配置时对话面板显示说明文字。
+- **调试与正式的差异**：Debug 包访问本地 http 后端依赖仅 debug 构建合并的 `network_security_config.xml` 与 `CAPACITOR_ALLOW_CLEARTEXT=1`；提交的 `capacitor.config.ts` 保持正式默认（无明文、无 `server.url`）。`.env.android` 不提交。
+- **移动端修复**：窄屏顶栏两行、软键盘不遮登录按钮、网络错误不误清登录态、Android 返回键（账本页返回活动页，顶层最小化）、安全区变量、账本“月份”与“新建对话”不换行；输入变化清除旧校验提示。
+- **测试**：`pnpm test`（vitest，3 个文件 7 条）覆盖启动校验网络错误/401、登录表单校验与聚焦滚动、返回键路由决策。
+
+详细设计与问题记录见 `docs/day-7-android.md`，设备信息、七个端到端场景与未验证项见 `docs/day-7-verification.md`，截图 `docs/screenshots/27`–`45`。Debug APK 约 11 MB，不提交进仓库，可按上述命令复现构建。
+
 ## 本地开发（不使用容器）
 
 ```bash
@@ -356,8 +368,8 @@ pnpm build        # tsc -b && vite build（含类型检查）
 - 前端不保存业务数据，只保存登录令牌（`localStorage`）。
 - 账目数据存在后端的 SQLite 命名卷里，`docker compose down` 不丢，`down -v` 才会清空。
 - 刷新页面保持登录，令牌有效期由后端配置（默认 120 分钟）；过期后下一次请求返回 `401`。
-- 用 Vite 开发服务器运行，未做生产构建与静态托管。
+- 网页端用 Vite 开发服务器运行，未做生产构建与静态托管；Android 端使用 `vite build` 的离线资源打包进 Debug APK。
 - 未做国际化、暗色主题、分页与搜索；账目按月加载，单月数据量对练习场景足够。
 - 删除操作使用浏览器原生 `confirm`，没有做自定义确认弹窗。
-- 活动助手页未做移动端适配，只保证常见桌面浏览器。
+- 网页端仍以桌面浏览器为主；Android App 已针对窄屏、安全区和软键盘做适配（见第二周第二天章节）。小屏（360×640dp）键盘弹出时登录按钮不在首屏，需要在页面区域上滑。
 - 提醒只存在于页面内，依赖后端返回的 `reminder_due`，不接系统通知。
