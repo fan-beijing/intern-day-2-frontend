@@ -306,9 +306,23 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 - **后端**：`CORS_ORIGINS` 需允许 App 页面来源 `https://localhost`。App 内对话还需在 `.env.android` 设置 `VITE_RUNTIME_URL=http://10.0.2.2:4000/api/copilotkit`，并让 Runtime 的 `ALLOWED_ORIGINS` 允许 `https://localhost`；未配置时对话面板显示说明文字。
 - **调试与正式的差异**：Debug 包访问本地 http 后端依赖仅 debug 构建合并的 `network_security_config.xml` 与 `CAPACITOR_ALLOW_CLEARTEXT=1`；提交的 `capacitor.config.ts` 保持正式默认（无明文、无 `server.url`）。`.env.android` 不提交。
 - **移动端修复**：窄屏顶栏两行、软键盘不遮登录按钮、网络错误不误清登录态、Android 返回键（账本页返回活动页，顶层最小化）、安全区变量、账本“月份”与“新建对话”不换行；输入变化清除旧校验提示。
-- **测试**：`pnpm test`（vitest，3 个文件 7 条）覆盖启动校验网络错误/401、登录表单校验与聚焦滚动、返回键路由决策。
+- **测试**：`pnpm test`（vitest，6 个文件 16 条）覆盖启动校验网络错误/401、登录表单校验与聚焦滚动、返回键路由决策、活动模板面板、旧 WebView 的 UUID 降级与 polyfill。
+- **旧版 WebView**：构建目标降到 `chrome87` 并补充 `Array/String.prototype.at`、`Object.hasOwn`、`findLast/findLastIndex`、`structuredClone` 与 `crypto.randomUUID` 降级，已在 Android 12（API 31，WebView 91）模拟器验证登录、活动、模板与对话（对话控件样式在 WebView 91 下降级为原生外观，功能正常；建议真机保持系统 WebView 更新）。
 
 详细设计与问题记录见 `docs/day-7-android.md`，设备信息、七个端到端场景与未验证项见 `docs/day-7-verification.md`，截图 `docs/screenshots/27`–`45`。Debug APK 约 11 MB，不提交进仓库，可按上述命令复现构建。
+
+## 第二周第二天：自定义活动模板
+
+`/assistant` 左侧栏在「安排建议」下方新增「我的活动模板」：
+
+- 可新增、编辑、归档自己的模板（活动名称、类型、可选建议时长、简短说明）；建议时长仅作参考、可留空，用户可自行调整。
+- 选择未归档模板并指定日期与时间后点「添加到安排」，生成的是普通活动记录（来源标记「来自模板」），可继续完成 / 推迟 / 跳过。
+- 归档后模板从列表和下拉框消失；已创建的活动与历史统计保留（活动保存创建时的副本）。
+- 保存或添加失败时在表单内显示后端原因（免打扰、时段已占用、模板已归档、格式错误），不产生半条活动。
+- 模板保存在后端 `activity_templates` 表，按登录身份隔离；刷新或重装 App 后仍在。
+- 窄屏下表单与列表自动堆叠为单列，触控按钮与输入框可用。
+
+接口、数据表与后端测试说明见后端仓库 README「第二周第二天：自定义活动模板」。前端 `src/activity/TemplatePanel.test.tsx` 覆盖加载展示、编辑回填、新增校验、归档与从模板添加成功/失败；设计说明见 `docs/day-8-templates.md`，设备验证见 `docs/day-8-verification.md`，截图 `docs/screenshots/46`–`64`。
 
 ## 本地开发（不使用容器）
 
