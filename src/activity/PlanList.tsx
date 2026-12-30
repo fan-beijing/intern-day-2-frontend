@@ -12,6 +12,7 @@ const SOURCE_LABEL: Record<ActivityPlan['source'], string> = {
   rule: '按设置生成',
   agent: '采纳助手建议',
   manual: '手动添加',
+  template: '来自模板',
 }
 
 interface Props {

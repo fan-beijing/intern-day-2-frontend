@@ -4,6 +4,7 @@ import { CopilotChat, CopilotKitProvider } from '@copilotkit/react-core/v2'
 import '@copilotkit/react-ui/v2/styles.css'
 
 import { getToken } from '../api/client'
+import { newUuid } from '../utils/id'
 import { RUNTIME_URL, hasConfiguredRuntime, isNativeApp } from '../api/runtime'
 
 /** 必须与 Runtime 里注册的 agent 键一致（server/runtime.mjs 的 AGENT_ID）。 */
@@ -67,7 +68,7 @@ function classifyError(error: Error | undefined): AgentErrorState {
 }
 
 export default function AgentPanel() {
-  const [threadId, setThreadId] = useState(() => crypto.randomUUID())
+  const [threadId, setThreadId] = useState(() => newUuid())
   const [agentError, setAgentError] = useState<AgentErrorState | null>(null)
 
   // 每次请求现取令牌：退出登录后这里拿不到值，后续请求会因缺少 Authorization 被拒。
@@ -84,7 +85,7 @@ export default function AgentPanel() {
   const resetChat = useCallback(() => {
     setAgentError(null)
     // 换一个 threadId 开启全新会话，避免失败运行的残留状态影响下一次提问。
-    setThreadId(crypto.randomUUID())
+    setThreadId(newUuid())
   }, [])
 
   return (

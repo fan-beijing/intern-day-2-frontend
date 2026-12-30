@@ -687,3 +687,173 @@
     justify-content: flex-start;
   }
 }
+
+/* ---------- 自定义活动模板 ---------- */
+.template-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.template-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.2fr) 150px 170px;
+  gap: 12px;
+  align-items: end;
+}
+
+.template-form-wide {
+  grid-column: 1 / -1;
+}
+
+.template-desc {
+  grid-column: 1 / -1;
+}
+
+.template-form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.template-subtitle {
+  margin: 0 0 8px;
+  font-size: 13px;
+  letter-spacing: 0.14em;
+  color: var(--ink-500);
+}
+
+.template-list-box {
+  border-top: 1px dashed rgba(120, 104, 80, 0.26);
+  padding-top: 12px;
+}
+
+.template-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.template-item {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: var(--radius-md);
+  border: 1px solid rgba(120, 104, 80, 0.2);
+  background: rgba(255, 255, 255, 0.5);
+}
+
+.template-main {
+  min-width: 0;
+}
+
+.template-head {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.template-title {
+  margin: 0;
+  font-size: 15px;
+  letter-spacing: 0.08em;
+  color: var(--ink-900);
+}
+
+.template-tag,
+.template-duration {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  color: var(--ink-300);
+  border: 1px solid rgba(120, 104, 80, 0.22);
+  border-radius: 999px;
+  padding: 2px 8px;
+  white-space: nowrap;
+}
+
+.template-desc-text {
+  margin: 4px 0 0;
+  font-size: 13px;
+  line-height: 1.6;
+  color: var(--ink-400);
+  word-break: break-word;
+}
+
+.template-actions {
+  display: flex;
+  flex: none;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.template-btn {
+  padding: 7px 12px;
+  font-size: 12.5px;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.template-archive {
+  color: var(--cinnabar-dark);
+}
+
+.template-empty {
+  margin: 0;
+  max-width: none;
+  text-align: left;
+}
+
+.template-add-box {
+  border-top: 1px dashed rgba(120, 104, 80, 0.26);
+  padding-top: 12px;
+}
+
+.template-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 160px 130px auto;
+  gap: 10px;
+  align-items: end;
+}
+
+.template-add-btn {
+  white-space: nowrap;
+}
+
+.template-add-hint {
+  margin: 8px 0 0;
+}
+
+.template-add-error {
+  margin-top: 10px;
+}
+
+@media (max-width: 640px) {
+  .template-form,
+  .template-add-form {
+    grid-template-columns: 1fr;
+  }
+
+  .template-item {
+    flex-direction: column;
+  }
+
+  .template-actions {
+    width: 100%;
+    justify-content: flex-start;
+  }
+
+  .template-actions .btn {
+    flex: 1;
+  }
+
+  .template-add-btn {
+    width: 100%;
+  }
+}

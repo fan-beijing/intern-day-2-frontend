@@ -7,6 +7,11 @@ export default defineConfig({
   // 依赖预构建缓存放独立目录：与截图/其他实验用的临时配置互不干扰，
   // 也避免不同 Vite 配置之间反复清空同一份缓存。
   cacheDir: 'node_modules/.vite-dev',
+  build: {
+    // 兼容 Android 12 系统镜像自带的旧版 WebView（Chromium 91）：
+    // 默认 target 面向较新的常青浏览器，会输出旧 WebView 无法解析的语法。
+    target: ['chrome87', 'edge88', 'firefox78', 'safari14'],
+  },
   server: {
     // 容器内必须监听 0.0.0.0，宿主机映射端口才能访问
     host: '0.0.0.0',
