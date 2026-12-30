@@ -311,7 +311,7 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 
 详细设计与问题记录见 `docs/day-7-android.md`，设备信息、七个端到端场景与未验证项见 `docs/day-7-verification.md`，截图 `docs/screenshots/27`–`45`。Debug APK 约 11 MB，不提交进仓库，可按上述命令复现构建。
 
-## 第二周第二天：自定义活动模板
+## 第二周第三天：自定义活动模板
 
 `/assistant` 左侧栏在「安排建议」下方新增「我的活动模板」：
 
@@ -322,7 +322,7 @@ CopilotKit `@copilotkit/react-core` / `react-ui` / `runtime` 均为 **1.90.2**�
 - 模板保存在后端 `activity_templates` 表，按登录身份隔离；刷新或重装 App 后仍在。
 - 窄屏下表单与列表自动堆叠为单列，触控按钮与输入框可用。
 
-接口、数据表与后端测试说明见后端仓库 README「第二周第二天：自定义活动模板」。前端 `src/activity/TemplatePanel.test.tsx` 覆盖加载展示、编辑回填、新增校验、归档与从模板添加成功/失败；设计说明见 `docs/day-8-templates.md`，设备验证见 `docs/day-8-verification.md`，截图 `docs/screenshots/46`–`64`。
+接口、数据表与后端测试说明见后端仓库 README「第二周第二天：自定义活动模板」。前端 `src/activity/TemplatePanel.test.tsx` 覆盖加载展示、编辑回填、新增校验、归档与从模板添加成功/失败；设计说明见 `docs/day-8-templates.md`，模拟器矩阵验证见 `docs/day-8-verification.md`，实体手机（一加 Ace 5 / Android 17 / WebView 144）验证见 `docs/day-8-real-device.md`，截图 `docs/screenshots/46`–`72`。
 
 ## 本地开发（不使用容器）
 

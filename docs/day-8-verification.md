@@ -1,6 +1,6 @@
-# 第八天（第二周第二天）验证记录
+# 第八天（第二周第三天）验证记录
 
-测试日期：2026-12-29。被测 APK：`android/app/build/outputs/apk/debug/app-debug.apk`，10,576,640 字节（10.1 MiB），SHA-256 `d2cb159124f0840ab933ee4fa66c8b5f4c6ec360b282c4c07ce4889f9bde26c6`，来自前端分支 `feat/activity-templates` HEAD `0e83533`（含模板功能与旧 WebView 兼容）。后端为本地 Docker 中 `feat/activity-templates`（`3a73032`）。
+测试日期：2026-12-29（模拟器矩阵），2026-12-30 补测实体手机（见 `docs/day-8-real-device.md`）。被测 APK：`android/app/build/outputs/apk/debug/app-debug.apk`，10,576,640 字节（10.1 MiB），SHA-256 `d2cb159124f0840ab933ee4fa66c8b5f4c6ec360b282c4c07ce4889f9bde26c6`，来自前端分支 `feat/activity-templates` HEAD `0e83533`（含模板功能与旧 WebView 兼容）。后端为本地 Docker 中 `feat/activity-templates`（`3a73032`）。
 
 ## 一、设备矩阵
 
@@ -9,8 +9,9 @@
 | `intern_pixel7` | Android 16 / API 36 | 133.0.6943.137 | 1080×2400 / 420dpi | 411×914dp | 模板功能主流程、Runtime 故障、截图 |
 | `intern_small` | Android 16 / API 36 | 133.x | 720×1280 / 320dpi | 360×640dp | 窄屏布局（第七天已测；本轮新增面板沿用同一移动端单列样式，未重跑全部用例） |
 | `intern_api31`（本日新增） | Android 12 / API 31 | **91.0.4472.114** | 1080×2400 / 420dpi | 411×914dp | 旧系统 WebView 兼容矩阵：冷启动、登录、活动、模板、对话、离线重试、账本、退出 |
+| 一加 Ace 5（PKG110，2026-12-30 补测） | Android 17 / ColorOS 17 | **144.0.7559.132** | 1.5K 屏 | — | 实体手机：模板全流程、完成/推迟/跳过、横竖屏、返回键、Agent 真实回复、后端与 Runtime 中断提示，详见 `docs/day-8-real-device.md` |
 
-**未借到实体 Android 手机**：以上结论均来自 Android Studio 模拟器，不能表述为“真机通过”；实体设备、厂商 WebView、局域网 IP 访问仍未验证。
+**实体 Android 手机验证**：2026-12-30 用一加 Ace 5（Android 17 / WebView 144）在同一热点下补测通过（截图 `65`–`72`），真机与模拟器结论分别记录，未混用。仍未验证：其他厂商 ROM 的 WebView 差异、Wi-Fi / 移动网络切换、Release 构建与签名。
 
 ## 二、自动化结果（本机实跑）
 
@@ -70,7 +71,7 @@ API 31 上同时验证：模板列表展示（`58-day8-api31-templates.png`）�
 
 ## 七、未覆盖 / 已知限制
 
-- 无实体手机：厂商 WebView、真机键盘/刘海安全区、局域网 IP 与移动网络切换未验证。
+- 实体手机已补测（一加 Ace 5 / Android 17 / WebView 144，见 `docs/day-8-real-device.md`）；仍未验证其他厂商 ROM 的 WebView 差异、Wi-Fi / 移动网络切换（真机仅验证了后端与 Runtime 进程中断）。
 - 旧 WebView 91 下对话控件样式降级（功能正常）；更老 WebView（<87）未测；现代 WebView 133 正常。
 - 未跑 Release 构建与签名；APK 仍为 Debug。
 - 本轮未重新执行“模型失败重试”和“跨日顺延”等后端场景（有自动化测试覆盖，第七天有实测记录）。

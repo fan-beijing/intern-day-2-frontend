@@ -44,6 +44,7 @@
 | 第七天中途构建 | `feat/android-capacitor8` 首次构建（尚未加入 `@capacitor/app`，移动端问题未修完） | 约 9.2 MiB（当时 `ls -lh` 记录 9.2M） | 已重建覆盖，**无法复核** | 中途产物，未交付 |
 | 第七天交付 APK | `feat/android-capacitor8` 最终 HEAD `638b725` | 10,591,479 字节（10.1 MiB） | `bfe21cf2471954fd71aee521203f3b15e69ae4b3dd6a2d4eae815c61b2c87c97`（见第七天交付说明，文件已被今日构建覆盖，哈希来自当时记录） | 第七天交付 |
 | 今日 APK | `feat/activity-templates` HEAD `0e83533`（含模板、旧 WebView 兼容） | 10,576,640 字节（10.1 MiB） | `d2cb159124f0840ab933ee4fa66c8b5f4c6ec360b282c4c07ce4889f9bde26c6` | 本日验证与交付，桌面与 `D:\Dev\...\雪庐日常-debug.apk` 已更新 |
+| 真机验证 APK（2026-12-30） | 同一 HEAD `3cff1f1`，仅本机 `.env.android` 改为开发机热点地址（未提交） | 10,576,644 字节（10.1 MiB） | `a0c91263e52e3464ba920b65b95f2d9bf26fc67fb772286d000f95bde6ab9f15` | 一加 Ace 5（Android 17 / WebView 144）实机验证，见 `docs/day-8-real-device.md`；因 `.env.android` 不同，字节数与交付 APK 相差 4 字节，二者代码一致 |
 
 - 构建命令（在 `intern-day-2-frontend`）：`pnpm run build:android` → `CAPACITOR_ALLOW_CLEARTEXT=1 pnpm exec cap sync android` → `android/` 下 `gradlew assembleDebug`（`JAVA_HOME` 指向 JDK 21）；产物 `android/app/build/outputs/apk/debug/app-debug.apk`。
 - 关于“9.1 MB 与 10.1 MB 不一致”：在本次可核实的记录中，差异来自第七天中途构建（约 9.2 MiB，缺 `@capacitor/app` 插件与后续修复资源）与最终构建（10.1 MiB）。其它汇报中的 9.1 MB 具体文件**未能复核**——没有对应文件、哈希或构建日志。Release APK 未构建（无签名配置），无法对比。
